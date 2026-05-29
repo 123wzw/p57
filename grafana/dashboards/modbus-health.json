@@ -1,0 +1,333 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "excellent": { "text": "优秀", "color": "green" },
+                "good": { "text": "良好", "color": "light-green" },
+                "fair": { "text": "一般", "color": "yellow" },
+                "poor": { "text": "较差", "color": "orange" },
+                "critical": { "text": "严重", "color": "red" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 40 },
+              { "color": "yellow", "value": 60 },
+              { "color": "light-green", "value": 75 },
+              { "color": "green", "value": 90 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"health_score\")\n  |> filter(fn: (r) => r._field == \"overall_score\")\n  |> keep(columns: [\"_time\", \"_value\", \"device_id\"])\n  |> group(columns: [\"device_id\"])\n  |> last()",
+          "format": "table"
+        }
+      ],
+      "title": "设备健康度概览",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 40 },
+              { "color": "yellow", "value": 60 },
+              { "color": "light-green", "value": 75 },
+              { "color": "green", "value": 90 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"health_score\")\n  |> filter(fn: (r) => r._field == \"overall_score\")\n  |> keep(columns: [\"_time\", \"_value\", \"device_id\"])\n  |> group(columns: [\"device_id\"])",
+          "format": "time_series"
+        }
+      ],
+      "title": "健康度趋势 (7天)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 40 },
+              { "color": "yellow", "value": 60 },
+              { "color": "light-green", "value": 75 },
+              { "color": "green", "value": 90 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 3,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"health_score\")\n  |> filter(fn: (r) => r._field == \"communication_success_rate\")\n  |> keep(columns: [\"_time\", \"_value\", \"device_id\"])\n  |> group(columns: [\"device_id\"])",
+          "format": "time_series"
+        }
+      ],
+      "title": "通信成功率 (%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5 },
+              { "color": "orange", "value": 10 },
+              { "color": "red", "value": 15 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 4,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"health_score\")\n  |> filter(fn: (r) => r._field == \"anomaly_rate\")\n  |> keep(columns: [\"_time\", \"_value\", \"device_id\"])\n  |> group(columns: [\"device_id\"])",
+          "format": "time_series"
+        }
+      ],
+      "title": "异常率 (%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "id": 5,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"health_score\")\n  |> filter(fn: (r) => r._field == \"anomaly_count\")\n  |> keep(columns: [\"_time\", \"_value\", \"device_id\"])\n  |> group(columns: [\"device_id\"])",
+          "format": "time_series"
+        }
+      ],
+      "title": "异常数量",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            {
+              "options": {
+                "critical": { "text": "严重", "color": "red" },
+                "health_degraded": { "text": "下降", "color": "orange" },
+                "anomaly_spike": { "text": "异常激增", "color": "yellow" },
+                "communication_failure": { "text": "通信故障", "color": "purple" }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "id": 6,
+      "options": {
+        "columns": [
+          { "fieldConfig": { "defaults": {} }, "headerName": "时间", "width": 200 },
+          { "fieldConfig": { "defaults": {} }, "headerName": "设备", "width": 150 },
+          { "fieldConfig": { "defaults": {} }, "headerName": "类型", "width": 150 },
+          { "fieldConfig": { "defaults": {} }, "headerName": "严重度", "width": 100 },
+          { "fieldConfig": { "defaults": {} }, "headerName": "消息", "width": 500 }
+        ],
+        "showHeader": true,
+        "sortBy": [{ "displayName": "时间", "sort": "desc" }]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"health_alert\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> keep(columns: [\"_time\", \"device_id\", \"alert_type\", \"severity\", \"message\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 50)",
+          "format": "table"
+        }
+      ],
+      "title": "近期告警",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "id": 7,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "pieType": "donut",
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"health_alert\")\n  |> keep(columns: [\"_time\", \"_value\", \"severity\"])\n  |> group(columns: [\"severity\"])\n  |> count()",
+          "format": "time_series"
+        }
+      ],
+      "title": "告警严重度分布 (24h)",
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-modbus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 100 },
+              { "color": "orange", "value": 200 },
+              { "color": "red", "value": 500 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "id": 8,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"modbus_analysis\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"health_score\")\n  |> filter(fn: (r) => r._field == \"avg_response_time_ms\")\n  |> keep(columns: [\"_time\", \"_value\", \"device_id\"])\n  |> group(columns: [\"device_id\"])",
+          "format": "time_series"
+        }
+      ],
+      "title": "平均响应延迟 (ms)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "tags": ["modbus", "health"],
+  "templating": {
+    "list": []
+  },
+  "time": { "from": "now-7d", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Modbus 设备健康度监控",
+  "uid": "modbus-health",
+  "version": 1,
+  "weekStart": ""
+}
